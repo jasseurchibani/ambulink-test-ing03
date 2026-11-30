@@ -1,0 +1,29 @@
+date,jour,zone,prevision,ic80_bas,ic80_haut
+2026-11-30,Lun,Ariana,9.0,5,13
+2026-12-01,Mar,Ariana,7.4,4,11
+2026-12-02,Mer,Ariana,8.2,4,13
+2026-12-03,Jeu,Ariana,10.2,6,15
+2026-12-04,Ven,Ariana,11.2,7,16
+2026-12-05,Sam,Ariana,11.9,7,17
+2026-12-06,Dim,Ariana,9.7,5,14
+2026-11-30,Lun,Ben Arous,8.0,4,12
+2026-12-01,Mar,Ben Arous,8.0,4,12
+2026-12-02,Mer,Ben Arous,5.8,2,9
+2026-12-03,Jeu,Ben Arous,11.0,6,16
+2026-12-04,Ven,Ben Arous,8.1,4,12
+2026-12-05,Sam,Ben Arous,12.7,8,18
+2026-12-06,Dim,Ben Arous,9.4,5,14
+2026-11-30,Lun,La Manouba,5.7,2,9
+2026-12-01,Mar,La Manouba,5.1,2,8
+2026-12-02,Mer,La Manouba,6.3,3,10
+2026-12-03,Jeu,La Manouba,5.7,2,9
+2026-12-04,Ven,La Manouba,7.3,4,11
+2026-12-05,Sam,La Manouba,4.0,1,7
+2026-12-06,Dim,La Manouba,4.2,2,7
+2026-11-30,Lun,Tunis Centre,17.0,11,23
+2026-12-01,Mar,Tunis Centre,14.0,9,19
+2026-12-02,Mer,Tunis Centre,13.5,9,19
+2026-12-03,Jeu,Tunis Centre,17.0,11,23
+2026-12-04,Ven,Tunis Centre,18.8,13,25
+2026-12-05,Sam,Tunis Centre,18.2,12,24
+2026-12-06,Dim,Tunis Centre,11.6,7,17
