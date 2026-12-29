@@ -28,7 +28,8 @@
 
 <h1>Où placer 3 ambulances à Sfax, un vendredi de 18h à 22h&nbsp;?</h1>
 <p class="sous">Test 2, sujet ING-03, AmbuLink · Jasseur Chibani<br>Code et données&nbsp;:
-<a href="https://github.com/jasseurchibani/ambulink-test-ing03/tree/test-2-sfax/test2_sfax">github.com/jasseurchibani/ambulink-test-ing03/tree/test-2-sfax/test2_sfax</a></p>
+<a href="https://github.com/jasseurchibani/ambulink-test-ing03/tree/main/test2_sfax">github.com/jasseurchibani/ambulink-test-ing03/tree/main/test2_sfax</a><br>
+Carte interactive&nbsp;: <a href="https://jasseurchibani.github.io/ambulink-test-ing03/">https://jasseurchibani.github.io/ambulink-test-ing03/</a></p>
 
 <div class="reponse">
 <p><b>Réponse&nbsp;: une ambulance au rond-point Beb Jebli (centre), une au centre de Sakiet Ezzit (nord) et une
@@ -100,6 +101,8 @@ missions. Deux points sont solides&nbsp;: l'ouest (RN13, 19 fois sur 20) et le n
 Le point du centre dépend davantage des données&nbsp;: c'est le premier à revérifier avec vos vrais appels.</li>
 <li><b>Les trajets sont estimés.</b> Le même +&nbsp;30&nbsp;% partout ignore les bouchons locaux. Si le trafic est bien plus lent (+&nbsp;60&nbsp;%),
 notre avance sur le calcul 1 disparaît (32&nbsp;% pour les deux).</li>
+<li><b>L'appel et le départ sont comptés à 0 minute.</b> Avec 2 minutes, les trois premiers placements se valent (32&nbsp;%, 32&nbsp;% et 31&nbsp;%),
+mais le nôtre reste devant les 3 au centre (20&nbsp;%).</li>
 <li><b>La prévision est fragile.</b> Une moyenne de 4 vendredis réagit trop à une journée exceptionnelle&nbsp;: elle surestime ici Sfax Ville
 à cause du 6 novembre. Avec une prévision parfaite, la règle des 3 zones donnerait les points du calcul 1, et notre avance
 sur elle serait de 3 points au lieu de 7.</li>
@@ -118,7 +121,8 @@ d'abord les temps de trajet.</li>
 <li><b>Rejouer les mêmes appels</b> avec les 3 autres placements du tableau, fixés dès maintenant. Tester les 120 après coup
 ferait gagner une combinaison par chance.</li>
 <li><b>Suivre 3 chiffres</b>&nbsp;: le temps de réponse (médiane et 9e décile), la part des appels servis en 10 minutes, et l'erreur de
-prévision. Le modèle prévoit 21 appels sur 4 vendredis. En dehors de 14 à 27, il faut revoir la prévision.</li>
+prévision. Le modèle prévoit 21 appels sur 4 vendredis. En dehors de 11 à 31 (intervalle à 95&nbsp;%), il
+faut revoir la prévision.</li>
 </ol>
 <div class="reponse">
 <p><b>Règle fixée à l'avance.</b> On change de placement si un autre sert au moins 10 points d'appels en plus en 10 minutes, <b>et</b>

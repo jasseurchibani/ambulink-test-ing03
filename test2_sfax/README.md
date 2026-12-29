@@ -1,5 +1,7 @@
 # Test 2 : placer 3 ambulances à Sfax, un vendredi de 18h à 22h
 
+Carte interactive : https://jasseurchibani.github.io/ambulink-test-ing03/
+
 Suite du sujet **ING-03** pour AmbuLink. Auteur : Jasseur Chibani. **Toutes les missions sont fictives.**
 
 ## Réponse
@@ -46,12 +48,13 @@ Pourquoi deux calculs ? Au départ, je n'avais que le calcul 1. La simulation a 
 | Occupation après l'arrivée sur place, retour au point compris | 45 minutes | 30 et 60 minutes |
 | Choix de l'ambulance | la plus proche parmi les libres, sinon la première qui se libère | |
 | Début de soirée | les 3 ambulances sont libres à 18h | |
-| Prise d'appel et départ | 0 minute (à ajouter avec les vraies données) | |
+| Prise d'appel et départ | 0 minute (à ajouter avec les vraies données) | 2 minutes |
 
 ## Limites
 
 - La demande est inventée. Le résultat montre que la méthode marche, pas que ces 3 points sont les meilleurs dans la réalité.
 - OSRM ne connaît pas les embouteillages. Un seul facteur pour toutes les routes ignore les bouchons locaux.
+- L'appel et le départ sont comptés à 0 minute. Avec 2 minutes, les trois premiers placements se valent (32 %, 32 % et 31 %), mais le nôtre reste devant les 3 au centre (20 %). Détail dans `outputs/sensibilite_preuve.csv`.
 - Thyna est mal servie : 1 % des appels en 10 minutes. Une 4e ambulance à cet endroit ferait passer le total de 47 % à 56 %.
 - Vérifié avec 4000 soirées et 3 graines différentes, notre choix est 3e sur 120, entre 1,1 et 1,5 point derrière le premier (Sakiet Ezzit, RN14, RN13). Détail dans `outputs/rang_120.csv`.
 - Avec la population de 2024 (INS) et la même prévision, le choix ne change pas. Si on refait aussi les missions fictives, il devient Sakiet Eddaier, Thyna, RN13. Sur 20 autres tirages, notre choix est à égalité avec le meilleur (2 points) 9 fois avec 2024 et 11 fois avec 2014 : c'est surtout le hasard de 4 vendredis qui joue. RN13 est choisi 19 fois sur 20 dans les deux cas. Détail dans `outputs/population_2024.csv`.
@@ -78,6 +81,7 @@ python test2_sfax/src/placement.py    # les 120 combinaisons, deux calculs
 python test2_sfax/src/preuve.py       # comparaison et règle après un mois
 python test2_sfax/src/robustesse.py   # choix refait avec la population de 2024
 python test2_sfax/src/carte.py        # carte
+python test2_sfax/src/page.py         # carte interactive, dans docs/
 python test2_sfax/src/controles.py    # petits contrôles refaits à la main
 ```
 
@@ -93,8 +97,11 @@ src/placement.py       choix des 3 points
 src/preuve.py          comparaison des placements et règle après un mois
 src/robustesse.py      test avec la population de 2024
 src/carte.py           carte
+src/page.py            crée la carte interactive, avec les mêmes appels que la preuve
+src/page_modele.html   modèle de la carte interactive (affichage et calcul)
 src/controles.py       contrôles
 data/                  données OpenStreetMap, population 2024 (INS) et missions fictives
 outputs/               carte et tableaux de résultats
 rapport.html           source du rapport.pdf
+../docs/index.html     carte interactive, publiée avec GitHub Pages (à la racine du dépôt)
 ```
