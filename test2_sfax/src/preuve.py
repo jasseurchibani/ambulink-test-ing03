@@ -17,6 +17,7 @@ from simulation import OCCUPATION, simuler, tirer_soirees, vrais_appels_moyens
 SEED = 2026
 N_SOIREES = 1000
 N_MOIS = 1000
+GRAINES_RANG = [1, 2, 3]  # rang parmi les 120 : 3 tirages de 4000 soirées
 GAIN_MIN = 0.10        # règle après un mois : gain d'au moins 10 points
 VENDREDIS_MIN = 3      # et meilleur au moins 3 vendredis sur 4
 
@@ -86,6 +87,24 @@ if __name__ == "__main__":
     notre = scores[tuple(placements["Notre choix"])].item()
     print(f"\nRang de notre choix sur 120 : {(scores > notre).sum() + 1}. "
           f"Meilleur : {'-'.join(scores.idxmax())} avec {scores.max():.1%}")
+
+    # Avec 1000 soirées, des combinaisons proches peuvent changer d'ordre par hasard.
+    # On refait donc le classement avec 4000 soirées et 3 graines différentes.
+    lignes = []
+    for graine in GRAINES_RANG:
+        a = tirer_soirees(4000, rues, moyennes, np.random.default_rng(graine))
+        t = pl.calcul_2(temps, a)
+        t.index = t["choix"].str.join("-")
+        notre, premier = (t.loc["-".join(placements[p]), pl.SEUIL]
+                          for p in ["Notre choix", "Calcul 1 seul"])
+        lignes.append({"graine": graine, "rang_notre_choix": (t[pl.SEUIL] > notre).sum() + 1,
+                       "part_notre_choix": notre, "meilleur": t[pl.SEUIL].idxmax(),
+                       "part_meilleur": t[pl.SEUIL].max(), "retard": t[pl.SEUIL].max() - notre,
+                       "rang_calcul_1_seul": (t[pl.SEUIL] > premier).sum() + 1})
+    rangs = pd.DataFrame(lignes)
+    rangs.round(4).to_csv(TEST2 / "outputs" / "rang_120.csv", index=False)
+    print("\nRang avec 4000 soirées\n" + rangs.round(4).to_string(index=False) + "\n")
+
     rues_p, sans_trafic_p, _, _ = pl.charger("placement")
     print("Règle des 3 zones avec les vrais volumes :",
           "-".join(pl.trois_zones_chargees(rues_p, sans_trafic_p, moyennes)))
