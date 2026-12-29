@@ -7,7 +7,7 @@ Ce fichier contient seulement les fonctions. Elles servent deux fois :
 
 import numpy as np
 
-from prevision import HEURES, VENDREDI, generate_data, volumes_par_zone
+from prevision import HEURES, VENDREDI, generate_data, population_2014, volumes_par_zone
 
 DUREE = 240       # minutes entre 18h et 22h
 OCCUPATION = 45   # hypothèse : minutes entre l'arrivée sur place et le retour au point
@@ -16,10 +16,9 @@ OCCUPATION = 45   # hypothèse : minutes entre l'arrivée sur place et le retour
 def vrais_appels_moyens():
     """Nombre moyen d'appels par zone le vendredi 4 décembre, 18h-22h, selon le générateur.
     Dans la vraie vie on ne le connaît pas : il sert seulement à la preuve."""
-    _, volumes = volumes_par_zone()
     hausse = 1 + generate_data.TREND_TOTAL * 95 / 90  # 95e jour après le 31 août
     part = generate_data.HOUR_WEIGHTS[list(HEURES)].sum()
-    return volumes * generate_data.DOW_EFFECT[VENDREDI] * hausse * part
+    return volumes_par_zone(population_2014()) * generate_data.DOW_EFFECT[VENDREDI] * hausse * part
 
 
 def tirer_soirees(n, rues, moyennes, rng):

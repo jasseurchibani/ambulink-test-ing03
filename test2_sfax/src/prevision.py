@@ -23,21 +23,24 @@ VENDREDI = 4             # 0 = lundi
 HEURES = range(18, 22)   # 18h00 à 21h59
 
 
-def volumes_par_zone():
-    """Partage les 20 missions par jour selon la population 2014 de chaque zone."""
+def population_2014():
+    """Population de chaque zone, enregistrée dans OpenStreetMap (recensement 2014)."""
     zones = json.loads((TEST2 / "data" / "zones_sfax.geojson").read_text(encoding="utf-8"))
-    pop = pd.Series({z["properties"]["zone"]: z["properties"]["population_2014"]
-                     for z in zones["features"]})
-    return pop, MISSIONS_PAR_JOUR * pop / pop.sum()
+    return pd.Series({z["properties"]["zone"]: z["properties"]["population_2014"]
+                      for z in zones["features"]})
 
 
-def prevoir():
-    pop, volumes = volumes_par_zone()
+def volumes_par_zone(pop):
+    """Partage les 20 missions par jour selon la population de chaque zone."""
+    return MISSIONS_PAR_JOUR * pop / pop.sum()
+
+
+def prevoir(pop, fichier, graine=generate_data.SEED):
+    """Missions fictives enregistrées dans `fichier`, puis prévision par zone."""
 
     # 1. Missions fictives : même générateur que le premier test, zones de Sfax
-    generate_data.ZONES = volumes.to_dict()
-    missions = generate_data.generate()
-    fichier = TEST2 / "data" / "missions_sfax.csv"
+    generate_data.ZONES = volumes_par_zone(pop).to_dict()
+    missions = generate_data.generate(graine)
     missions.to_csv(fichier, index=False)
 
     # 2. Prévision du vendredi suivant : moyenne des 4 derniers vendredis
@@ -45,7 +48,7 @@ def prevoir():
     comptes = forecast.load_daily_counts()
     futur = pd.DataFrame({"zone": pop.index, "dow": VENDREDI})
     tirages = forecast.sim_mean4(comptes, futur, np.random.default_rng(forecast.SEED + 1))
-    tableau = pd.DataFrame({"zone": pop.index, "population_2014": pop.values,
+    tableau = pd.DataFrame({"zone": pop.index, "population": pop.values,
                             "prevision_vendredi": tirages.mean(axis=0)})
 
     # 3. Part des missions entre 18h et 22h, calculée sur les 13 semaines
@@ -57,7 +60,8 @@ def prevoir():
 
 
 if __name__ == "__main__":
-    missions, tableau = prevoir()
+    missions, tableau = prevoir(population_2014(), TEST2 / "data" / "missions_sfax.csv")
+    tableau = tableau.rename(columns={"population": "population_2014"})
     tableau.round(3).to_csv(TEST2 / "outputs" / "prevision_vendredi.csv", index=False)
     print(f"{len(missions)} missions fictives, {len(missions) / 91:.1f} par jour en moyenne")
     print(tableau.round(2).to_string(index=False))
