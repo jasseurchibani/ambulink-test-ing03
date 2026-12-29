@@ -25,7 +25,7 @@ NOMS = {"P2": ("Rond-point Beb Jebli", (14, -12)), "P6": ("Centre de Sakiet Ezzi
 # Zone : position du texte, puis endroit de la zone visé par un trait (si le texte est à côté)
 ZONES = {"Sfax Ville": ((10.832, 34.7525), (10.783, 34.7525)),
          "Sfax Ouest": ((10.652, 34.7425), (10.699, 34.7375)),
-         "Sfax Sud": ((10.664, 34.787), None), "Sakiet Ezzit": ((10.728, 34.838), None),
+         "Sfax Sud": ((10.667, 34.787), None), "Sakiet Ezzit": ((10.728, 34.838), None),
          "Sakiet Eddaier": ((10.836, 34.8225), None), "Thyna": ((10.664, 34.6525), None)}
 
 
@@ -65,7 +65,8 @@ def dessiner():
                     fontweight="bold", color=ENCRE, path_effects=HALO, zorder=7)
     for zone, (texte, cible) in ZONES.items():
         appels = f"{prevus[zone]:.1f}".replace(".", ",")
-        ax.annotate(f"{zone}\nappels prévus : {appels}", cible or texte, xytext=texte, ha="center",
+        nom = "Sfax Sud (El Ain, Gremda)" if zone == "Sfax Sud" else zone
+        ax.annotate(f"{nom}\nappels prévus : {appels}", cible or texte, xytext=texte, ha="center",
                     va="center", fontsize=9.5, color=GRIS, path_effects=HALO, zorder=5,
                     arrowprops={"arrowstyle": "-", "color": GRIS, "lw": 0.8} if cible else None)
 
