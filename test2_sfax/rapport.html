@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Test 2 ING-03 : placer 3 ambulances à Sfax</title>
+<style>
+  @page { size: A4; margin: 13mm 16mm 12mm 16mm; }
+  body { font: 9.7pt/1.42 "Segoe UI", Arial, sans-serif; color: #191919; margin: 0; }
+  h1 { font-size: 16pt; color: #1f3a63; margin: 0; }
+  h2 { font-size: 11.5pt; color: #1f3a63; margin: 11pt 0 3pt; }
+  p, ul, ol { margin: 3pt 0; } ul, ol { padding-left: 15pt; } li { margin: 1.5pt 0; }
+  a { color: #1f3a63; }
+  .sous { color: #666; font-size: 8.8pt; margin: 1pt 0 7pt; }
+  .reponse { border-left: 3pt solid #f47230; background: #fdf4ee; padding: 6pt 10pt; }
+  .reponse p { margin: 2pt 0; }
+  .duo { display: flex; gap: 12pt; align-items: flex-start; margin-top: 8pt; }
+  .duo img { width: 99mm; } .duo div { flex: 1; } .duo h2 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 5pt 0 3pt; font-size: 9pt; }
+  th { text-align: right; font-weight: 600; border-bottom: 1pt solid #191919; padding: 2.5pt 5pt; vertical-align: bottom; }
+  td { text-align: right; padding: 2.5pt 5pt; border-bottom: .5pt solid #ddd; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.choix td { font-weight: 700; background: #fdf4ee; }
+  .note { color: #555; font-size: 8.6pt; }
+  .page2 { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Où placer 3 ambulances à Sfax, un vendredi de 18h à 22h&nbsp;?</h1>
+<p class="sous">Test 2, sujet ING-03, AmbuLink · Jasseur Chibani<br>Code et données&nbsp;:
+<a href="https://github.com/jasseurchibani/ambulink-test-ing03/tree/test-2-sfax/test2_sfax">github.com/jasseurchibani/ambulink-test-ing03/tree/test-2-sfax/test2_sfax</a></p>
+
+<div class="reponse">
+<p><b>Réponse&nbsp;: une ambulance au rond-point Beb Jebli (centre), une au centre de Sakiet Ezzit (nord) et une
+au rond-point RN13 (ouest).</b></p>
+<p>Parmi 120 combinaisons testées, c'est celle qui sert le plus d'appels en 10 minutes ou moins quand une ambulance peut
+déjà être en mission. Sur 1000 vendredis simulés&nbsp;: <b>47&nbsp;%</b> des appels, contre 40&nbsp;% avec une ambulance dans chacune
+des 3 zones les plus chargées et 27&nbsp;% avec les 3 au centre.</p>
+<p>Les missions sont fictives&nbsp;: ce résultat montre que la méthode marche, il reste à confirmer avec vos vrais appels.</p>
+</div>
+
+<div class="duo">
+<img src="outputs/carte.png" alt="Carte des 3 points choisis à Sfax">
+<div>
+<h2>Pourquoi ces 3 points</h2>
+<ul>
+<li><b>Beb Jebli</b>&nbsp;: Sfax Ville a le plus d'appels prévus (1,6 sur 5,2). Ce point couvre 99&nbsp;% de ses rues et 74&nbsp;% de celles
+de Sfax Ouest.</li>
+<li><b>Sakiet Ezzit</b>&nbsp;: couvre 95&nbsp;% des rues de sa zone et 40&nbsp;% de Sakiet Eddaier.</li>
+<li><b>RN13</b>&nbsp;: couvre toutes les rues de Sfax Ouest, 72&nbsp;% de Sfax Ville et 41&nbsp;% de Sfax Sud.</li>
+</ul>
+<h2 style="margin-top:9pt">Ce qu'il faut savoir</h2>
+<ul>
+<li><b>Thyna est mal servie</b>&nbsp;: 1&nbsp;% des appels en 10 minutes, 19 minutes en médiane. C'est la zone la moins peuplée.
+Y placer une des 3 ambulances ferait perdre 10 points au total.</li>
+<li><b>Le point nord peut bouger</b>&nbsp;: le rond-point RR82 à Sakiet Eddaier donne presque le même résultat.</li>
+<li><b>Le stationnement</b> aux 3 points est à confirmer sur place.</li>
+</ul>
+</div>
+</div>
+
+<h2>Résultats sur 1000 vendredis soir simulés</h2>
+<table>
+<tr><th>Placement</th><th>10 min, toutes<br>libres</th><th>8 min,<br>simulé</th><th>10 min,<br>simulé</th><th>12 min,<br>simulé</th><th>Réponse<br>médiane</th></tr>
+<tr class="choix"><td>Notre choix&nbsp;: Beb Jebli, Sakiet Ezzit, RN13</td><td>70&nbsp;%</td><td>32&nbsp;%</td><td>47&nbsp;%</td><td>56&nbsp;%</td><td>10,8 min</td></tr>
+<tr><td>Calcul 1 seul&nbsp;: Sakiet Eddaier, RN14, Gremda</td><td>76&nbsp;%</td><td>33&nbsp;%</td><td>43&nbsp;%</td><td>52&nbsp;%</td><td>11,6 min</td></tr>
+<tr><td>3 zones les plus chargées&nbsp;: Beb Jebli, RN14, Gremda</td><td>59&nbsp;%</td><td>31&nbsp;%</td><td>40&nbsp;%</td><td>48&nbsp;%</td><td>12,3 min</td></tr>
+<tr><td>Les 3 au centre&nbsp;: Beb Jebli</td><td>31&nbsp;%</td><td>20&nbsp;%</td><td>27&nbsp;%</td><td>38&nbsp;%</td><td>14,9 min</td></tr>
+</table>
+<p class="note">«&nbsp;Simulé&nbsp;»&nbsp;: une ambulance en mission n'est pas disponible. À 10 minutes, notre avance est de 3 points sur le calcul 1
+(intervalle à 95&nbsp;%&nbsp;: 2 à 5), de 7 points sur les 3 zones chargées (6 à 8) et de 19 points sur le centre (18 à 21).
+À 8 minutes, les trois premiers placements se valent. Sur les 120 combinaisons, notre choix est 2e dans cette preuve,
+à moins d'un point du premier.</p>
+
+<h2 class="page2" style="margin-top:0">Méthode</h2>
+<ol>
+<li><b>Prévoir.</b> Je reprends le modèle du premier test&nbsp;: la moyenne des 4 derniers vendredis par zone, puis la part des
+missions entre 18h et 22h. Il prévoit 5,2 appels par soirée. Les zones sont les 6 délégations du Grand Sfax.</li>
+<li><b>Mesurer les trajets.</b> 10 points d'attente (hôpital, clinique, ronds-points, centre de Sakiet Ezzit) et 480 rues
+résidentielles, toutes prises dans OpenStreetMap. Le temps par la route vient d'OSRM, puis je l'augmente de 30&nbsp;% pour le
+trafic du vendredi soir.</li>
+<li><b>Calcul 1, ambulances libres.</b> Je teste les 120 combinaisons de 3 points et je compte les appels à 10 minutes ou
+moins. Gagnant&nbsp;: Sakiet Eddaier, RN14, Gremda.</li>
+<li><b>Calcul 2, ambulances parfois en mission.</b> Je refais le test en simulant 1000 soirées. L'ambulance libre la plus proche
+part, puis elle est occupée 45 minutes après son arrivée. Le gagnant change&nbsp;: c'est la réponse donnée en page 1. Beb Jebli et
+RN13 couvrent en partie les mêmes rues, donc l'une peut remplacer l'autre. Avec une ambulance partie, notre choix couvre
+encore 56&nbsp;% des appels en moyenne, contre 51&nbsp;% pour le calcul 1.</li>
+<li><b>Prouver.</b> Je compare les placements sur d'autres rues et d'autres soirées que celles du choix, avec les mêmes appels
+pour tous.</li>
+</ol>
+<p><b>Et avec 8 ou 12 minutes&nbsp;?</b> À 12 minutes, la réponse ne change pas. À 8 minutes, Sakiet Eddaier remplace Sakiet Ezzit,
+avec un résultat presque identique (44&nbsp;% dans les deux cas pendant le choix).</p>
+
+<h2>Hypothèses et limites</h2>
+<ul>
+<li><b>La demande est inventée.</b> Environ 20 missions par jour, partagées selon la population de 2014. Si vos appels ne suivent
+pas la population, les 3 points peuvent changer.</li>
+<li><b>Les trajets sont estimés.</b> Le même +&nbsp;30&nbsp;% partout ignore les bouchons locaux. Si le trafic est bien plus lent (+&nbsp;60&nbsp;%),
+notre avance sur le calcul 1 disparaît (32&nbsp;% pour les deux).</li>
+<li><b>La prévision est fragile.</b> Une moyenne de 4 vendredis réagit trop à une journée exceptionnelle&nbsp;: elle surestime ici Sfax Ville
+à cause du 6 novembre. Avec une prévision parfaite, la règle des 3 zones donnerait les points du calcul 1, et notre avance
+sur elle serait de 3 points au lieu de 7.</li>
+<li><b>Trois ambulances, c'est juste.</b> Avec 9 appels par soirée, notre choix tombe à 33&nbsp;%. Une 4e ambulance à Thyna le ferait
+monter de 47&nbsp;% à 56&nbsp;%.</li>
+</ul>
+
+<h2>Comment vérifier après un mois</h2>
+<p>Un mois, c'est 4 ou 5 vendredis, soit 20 à 25 appels environ. C'est trop peu pour comparer «&nbsp;avant&nbsp;» et «&nbsp;après&nbsp;».
+Je propose donc de <b>rejouer les vrais appels avec les autres placements</b>.</p>
+<ol>
+<li><b>Noter pour chaque appel</b>&nbsp;: l'heure, la position, l'ambulance envoyée et sa position, l'heure de départ, d'arrivée et de
+retour en disponibilité.</li>
+<li><b>Tester l'outil</b>&nbsp;: rejouer le mois avec le vrai placement. Si l'écart médian avec les vrais temps dépasse 3 minutes, corriger
+d'abord les temps de trajet.</li>
+<li><b>Rejouer les mêmes appels</b> avec les 3 autres placements du tableau, fixés dès maintenant. Tester les 120 après coup
+ferait gagner une combinaison par chance.</li>
+<li><b>Suivre 3 chiffres</b>&nbsp;: le temps de réponse (médiane et 9e décile), la part des appels servis en 10 minutes, et l'erreur de
+prévision. Le modèle prévoit 21 appels sur 4 vendredis. En dehors de 14 à 27, il faut revoir la prévision.</li>
+</ol>
+<div class="reponse">
+<p><b>Règle fixée à l'avance.</b> On change de placement si un autre sert au moins 10 points d'appels en plus en 10 minutes, <b>et</b>
+s'il est meilleur au moins 3 vendredis sur 4 (ou 4 sur 5). Sinon on garde, et on refait le point après 3 mois.</p>
+</div>
+<p>J'ai testé cette règle sur 1000 mois simulés de 4 vendredis. Elle fait changer à tort dans 7&nbsp;% des cas. Si les 3 ambulances étaient au centre,
+elle le corrigerait dans 82&nbsp;% des cas. Un écart de quelques points reste invisible en un mois&nbsp;: il faudra plus de données.</p>
+
+</body>
+</html>

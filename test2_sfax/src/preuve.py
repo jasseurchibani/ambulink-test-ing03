@@ -110,7 +110,26 @@ if __name__ == "__main__":
     sensibilite.round(4).to_csv(TEST2 / "outputs" / "sensibilite_preuve.csv", index=False)
     print("\n" + sensibilite.round(3).to_string(index=False))
 
-    # 4. La règle après un mois se trompe-t-elle souvent ?
+    # 4. Chiffres complémentaires cités dans le rapport
+    def une_partie(c):
+        """Couverture moyenne quand une des 3 ambulances est déjà en mission."""
+        return np.mean([pl.couverture(rues, temps, moyennes, [p for p in c if p != x], pl.SEUIL)
+                        for x in c])
+
+    combinaisons = pd.read_csv(TEST2 / "outputs" / "combinaisons.csv")
+    avec_thyna = combinaisons[combinaisons["choix"].str.contains("P8")]["10min_occupees"].max()
+    quatre = simuler(appels, placements["Notre choix"] + ["P8"], temps)
+    complements = pd.Series({
+        "une ambulance partie, notre choix": une_partie(placements["Notre choix"]),
+        "une ambulance partie, calcul 1 seul": une_partie(placements["Calcul 1 seul"]),
+        "pendant le choix, meilleure combinaison": combinaisons["10min_occupees"].max(),
+        "pendant le choix, meilleure combinaison avec Thyna": avec_thyna,
+        "4e ambulance à Thyna, part servie en 10 min": np.mean(quatre <= pl.SEUIL)})
+    complements.round(4).to_csv(TEST2 / "outputs" / "complements.csv", header=["part"],
+                                index_label="mesure")
+    print("\n" + complements.round(3).to_string())
+
+    # 5. La règle après un mois se trompe-t-elle souvent ?
     n = 4 * N_MOIS
     appels = tirer_soirees(n, rues, moyennes, rng)
     mois = {nom: simuler(appels, c, temps) for nom, c in placements.items()}
@@ -121,7 +140,7 @@ if __name__ == "__main__":
     regle.round(4).to_csv(TEST2 / "outputs" / "regle_un_mois.csv", index=False)
     print(f"\n{len(appels) / N_MOIS:.0f} appels par mois en moyenne\n" + regle.to_string(index=False))
 
-    # 5. Appels attendus sur 4 vendredis : bruit de Poisson + moyenne calculée sur 4 valeurs
+    # 6. Appels attendus sur 4 vendredis : bruit de Poisson + moyenne calculée sur 4 valeurs
     p = pd.read_csv(TEST2 / "outputs" / "prevision_vendredi.csv")
     mu = rng.normal(p["prevision_vendredi"], np.sqrt(p["prevision_vendredi"] / 4), size=(5000, len(p)))
     total = rng.poisson(4 * np.maximum(mu, 0.1) * p["part_18h_22h"].to_numpy()).sum(axis=1)
