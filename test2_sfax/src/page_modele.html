@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où placer 3 ambulances à Sfax ? Carte interactive</title>
+<style>
+  :root { --bleu: #257de0; --orange: #f47230; --marine: #1f3a63; --encre: #191919; --gris: #5f5f5f;
+          --trait: #dcdcd8; --fond: #f6f6f4; --creme: #fdf4ee; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 32px; background: #fff; color: var(--encre);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 26px; line-height: 1.25; color: var(--marine); margin: 0 0 4px; text-wrap: balance; }
+  h2 { font-size: 15px; color: var(--marine); margin: 0 0 8px; }
+  p { margin: 0; }
+  a { color: var(--marine); }
+  .intro { color: var(--gris); max-width: 72ch; margin-bottom: 20px; }
+  .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; align-items: start; }
+  .panneau { display: grid; gap: 22px; }
+  .carte { position: sticky; top: 16px; }
+
+  #carte { display: block; width: 100%; height: auto; border: 1px solid var(--trait); background: #fff; }
+  .carte text { font-size: 12px; fill: var(--gris); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .carte .nom { font-size: 13px; font-weight: 600; fill: var(--encre); }
+  .point { cursor: pointer; outline: none; }
+  .point .cible { fill: transparent; }
+  .point .survol { display: none; }
+  .point:hover .survol, .point:focus-visible .survol { display: block; }
+  .point:hover .carre, .point:focus-visible .carre { fill: var(--orange); }
+  .point:focus-visible .anneau, .point.active .anneau { stroke: var(--orange); }
+  .anneau { fill: none; stroke: transparent; stroke-width: 2; }
+  .legende { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 13px; color: var(--gris); }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; } .legende svg { flex: none; }
+
+  .ambulance { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px;
+               padding: 6px 8px; border: 1px solid var(--trait); border-radius: 6px; margin-bottom: 6px; }
+  .ambulance.active { border-color: var(--orange); background: var(--creme); }
+  .ambulance label { font-weight: 600; font-size: 14px; }
+  select { width: 100%; min-width: 0; font: inherit; font-size: 14px; padding: 5px 6px; color: inherit;
+           background: #fff; border: 1px solid #bbb; border-radius: 4px; }
+
+  .chiffre { background: var(--creme); border-left: 4px solid var(--orange); padding: 12px 16px; }
+  .chiffre strong { font-size: 44px; line-height: 1.05; font-weight: 600; display: block; }
+  .chiffre dl { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 8px 0 0; font-size: 14px; color: var(--gris); }
+  .chiffre dl div { display: flex; gap: 6px; } dt, dd { margin: 0; } dd { color: var(--encre); font-weight: 600; }
+  .meilleur { font-size: 14px; margin-top: 8px; }
+
+  .barre { display: grid; grid-template-columns: 158px 1fr 44px; align-items: center; gap: 8px; width: 100%;
+           font: inherit; font-size: 13.5px; text-align: left; color: inherit; background: none; border: 0; padding: 4px 0; }
+  button.barre { cursor: pointer; border-radius: 4px; } button.barre:hover { background: var(--fond); }
+  .piste { height: 12px; } .piste i { display: block; height: 100%; background: var(--bleu); border-radius: 0 4px 4px 0; min-width: 1px; }
+  .barre.moi .piste i { background: var(--orange); } .barre.moi { font-weight: 600; }
+  .barre output { text-align: right; font-variant-numeric: tabular-nums; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 10px; display: grid; grid-template-columns: 158px 1fr; align-items: center; gap: 8px; }
+  legend { float: left; padding: 0; font-size: 14px; }
+  .choix { display: flex; }
+  .choix label { flex: 1; text-align: center; font-size: 13.5px; padding: 5px 4px; border: 1px solid #bbb; margin-left: -1px; cursor: pointer; }
+  .choix label:first-child { border-radius: 4px 0 0 4px; margin-left: 0; } .choix label:last-child { border-radius: 0 4px 4px 0; }
+  .choix input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .choix label:has(:checked) { background: var(--marine); border-color: var(--marine); color: #fff; }
+  .choix label:has(:focus-visible) { outline: 2px solid var(--orange); outline-offset: 1px; }
+  .lien { font: inherit; font-size: 14px; color: var(--marine); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--trait); font-size: 13px; color: var(--gris); display: grid; gap: 6px; max-width: 86ch; }
+
+  @media (max-width: 900px) { .colonnes { grid-template-columns: minmax(0, 1fr); } .carte { position: static; } }
+  @media (max-width: 520px) {
+    h1 { font-size: 22px; }
+    .carte text { font-size: 17px; } .carte .nom { font-size: 19px; } .carte .loin { display: none; }
+    .barre, fieldset { grid-template-columns: 128px 1fr; } .barre { grid-template-columns: 128px 1fr 42px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Où placer 3 ambulances à Sfax, un vendredi de 18h à 22h&nbsp;?</h1>
+  <p class="intro">Déplacez les ambulances ou changez les hypothèses. Le résultat est recalculé sur les 1000 soirées
+    simulées du rapport. Toutes les missions sont fictives.</p>
+
+  <div class="colonnes">
+    <section class="carte" aria-label="Carte de Sfax">
+      <svg id="carte" role="group" aria-label="Les 10 points d'attente possibles"></svg>
+      <div class="legende">
+        <span><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0,-8L2.1,-2.6L7.6,-2.5L3.2,1L4.7,6.5L0,3.3L-4.7,6.5L-3.2,1L-7.6,-2.5L-2.1,-2.6Z" fill="#f47230"/></svg>Ambulance</span>
+        <span><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" fill="#fff" stroke="#191919" stroke-width="1.5"/></svg>Point libre</span>
+        <span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#257de0"/></svg><span id="legende-oui"></span></span>
+        <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#fff" stroke="#666"/></svg>Rue plus loin</span>
+      </div>
+      <p class="legende">Les rues bleues sont atteintes à temps si les 3 ambulances sont libres. Les pourcentages tiennent
+        aussi compte des ambulances déjà en mission.</p>
+    </section>
+
+    <div class="panneau">
+      <section>
+        <h2>Choisissez une ambulance, puis cliquez sur un carré de la carte</h2>
+        <div id="ambulances"></div>
+      </section>
+
+      <section class="chiffre" aria-live="polite">
+        <strong id="part"></strong>
+        <span id="phrase"></span>
+        <dl><div><dt>Réponse médiane</dt><dd id="mediane"></dd></div><div><dt>Rang sur 120</dt><dd id="rang"></dd></div></dl>
+        <p class="meilleur" id="meilleur"></p>
+      </section>
+
+      <section><h2>Comparé aux 4 placements du rapport</h2><div id="comparaison"></div></section>
+      <section><h2>Zone par zone, avec votre placement</h2><div id="zones"></div></section>
+
+      <section>
+        <h2>Hypothèses</h2>
+        <form id="reglages"></form>
+        <button class="lien" id="retour" type="button">Revenir au placement et aux hypothèses du rapport</button>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p>Le placement du rapport a été choisi avec d'autres rues et d'autres soirées que celles de cette page. C'est pour cela
+      qu'il n'est pas toujours premier ici. Vérifié avec 4000 soirées, il est 3e sur 120.</p>
+    <p>Méthode et limites&nbsp;: <a href="https://github.com/jasseurchibani/ambulink-test-ing03/blob/main/test2_sfax/rapport.pdf">rapport de 2 pages</a>.
+      Code&nbsp;: <a href="https://github.com/jasseurchibani/ambulink-test-ing03/tree/main/test2_sfax">GitHub</a>.
+      Jasseur Chibani, test ING-03 pour AmbuLink.</p>
+    <p>Zones, rues et points&nbsp;: © contributeurs OpenStreetMap (ODbL). Temps de trajet&nbsp;: OSRM.</p>
+  </footer>
+</main>
+
+<script>
+const D = /*DONNEES*/null;
+const RAPPORT = {objectif: 10, trafic: 1.3, mission: 45, depart: 0};
+const OPTIONS = [
+  ["objectif", "Objectif", [[8, "8 min"], [10, "10 min"], [12, "12 min"]]],
+  ["trafic", "Trafic", [[1, "fluide"], [1.3, "+ 30 %"], [1.6, "+ 60 %"]]],
+  ["mission", "Durée d'une mission", [[30, "30 min"], [45, "45 min"], [60, "60 min"]]],
+  ["depart", "Délai avant le départ", [[0, "0"], [1, "1 min"], [2, "2 min"], [3, "3 min"]]],
+];
+let choix = [...D.placements[0].choix], reglages = {...RAPPORT}, active = 0;
+
+// ---------- Calcul : la même règle que simulation.py ----------
+
+function simuler(points) {
+  const {soiree, minute, rue} = D.appels, reponses = [];
+  let libreA, enCours = -1;
+  for (let k = 0; k < soiree.length; k++) {
+    if (soiree[k] !== enCours) { enCours = soiree[k]; libreA = [0, 0, 0]; }  // nouvelle soirée : tout le monde est libre
+    const trajet = points.map(p => D.temps[rue[k]][p] * reglages.trafic);
+    let i = -1;                                                             // la plus proche des ambulances libres
+    for (let a = 0; a < 3; a++)
+      if (libreA[a] <= minute[k] && (i < 0 || trajet[a] < trajet[i])) i = a;
+    if (i < 0) i = libreA.indexOf(Math.min(...libreA));                     // sinon, la première qui se libère
+    const arrivee = Math.max(minute[k], libreA[i]) + reglages.depart + trajet[i];
+    libreA[i] = arrivee + reglages.mission;
+    reponses.push(arrivee - minute[k]);
+  }
+  return reponses;
+}
+
+const part = reponses => reponses.filter(r => r <= reglages.objectif).length / reponses.length;
+
+function mediane(valeurs) {
+  const v = [...valeurs].sort((a, b) => a - b), m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+// Les 120 combinaisons ne sont recalculées que si une hypothèse change
+const memoire = {};
+function toutes() {
+  const cle = JSON.stringify(reglages);
+  if (!memoire[cle]) {
+    memoire[cle] = [];
+    for (let a = 0; a < 10; a++) for (let b = a + 1; b < 10; b++) for (let c = b + 1; c < 10; c++)
+      memoire[cle].push({choix: [a, b, c], part: part(simuler([a, b, c]))});
+    memoire[cle].sort((x, y) => y.part - x.part);
+  }
+  return memoire[cle];
+}
+
+// ---------- Affichage ----------
+
+const $ = id => document.getElementById(id);
+const pct = x => Math.round(100 * x) + "\u00a0%";
+const points = x => { const v = (100 * x).toFixed(1); return v.replace(".", ",") + (v < 2 ? " point" : " points"); };
+const nom = p => D.points[p].nom;
+const TITRES = ["Choix du rapport", "Calcul 1 : toutes libres", "3 zones les plus chargées", "Les 3 au centre"];
+const memes = (a, b) => [...a].sort().join() === [...b].sort().join();
+const ETOILE = "M0,-13L3.5,-4.3L12.6,-4L5.4,1.6L7.8,10.6L0,5.5L-7.8,10.6L-5.4,1.6L-12.6,-4L-3.5,-4.3Z";
+
+function dessinerCarte() {
+  const L = 600, atteinte = i => reglages.depart + Math.min(...choix.map(p => D.temps[i][p])) * reglages.trafic <= reglages.objectif;
+  let s = `<g fill="#f6f6f4" stroke="#8c8c8c">${D.contours.map(c => `<path d="${c}"/>`).join("")}</g>
+    <path d="${D.routes.petites}" fill="none" stroke="#cfcfcb" stroke-width=".8"/>
+    <path d="${D.routes.grandes}" fill="none" stroke="#c2c2bd" stroke-width="1.5"/>`;
+  D.rues.forEach((r, i) => { s += `<circle cx="${r.xy[0]}" cy="${r.xy[1]}" r="3" ` +
+    (atteinte(i) ? `fill="#257de0"/>` : `fill="#fff" stroke="#777"/>`); });
+  for (const e of D.etiquettes) {
+    const [x, y] = e.texte;
+    if (e.cible) s += `<line class="loin" x1="${x + (x < L / 2 ? 34 : -34)}" y1="${y - 4}" x2="${e.cible[0]}" y2="${e.cible[1]}" stroke="#8c8c8c"/>`;
+    s += `<text x="${x}" y="${y}" text-anchor="middle"${e.cible ? ' class="loin"' : ""}>${e.nom}</text>`;
+  }
+  // Les points avec une ambulance sont dessinés en dernier, donc au-dessus
+  const ordre = D.points.map((_, p) => p).sort((a, b) => choix.includes(a) - choix.includes(b));
+  for (const p of ordre) {
+    const [x, y] = D.points[p].xy, ici = choix.includes(p);
+    // Nom long : au-dessus du point. Nom court : à droite s'il est près de la mer, sinon à gauche
+    const [dx, dy, ancre] = nom(p).length > 24 ? [0, -20, "middle"] : x > 320 ? [18, 5, "start"] : [-18, 5, "end"];
+    const texte = `<text class="nom ${ici ? "" : "survol"}" x="${dx}" y="${dy}" text-anchor="${ancre}">${nom(p)}</text>`;
+    s += `<g class="point${choix[active] === p ? " active" : ""}" data-p="${p}" tabindex="0" role="button" transform="translate(${x},${y})"
+      aria-label="${nom(p)}${ici ? ", une ambulance est ici" : ""}"><circle class="cible" r="22"/><circle class="anneau" r="17"/>
+      ${ici ? `<path d="${ETOILE}" fill="#f47230" stroke="#fff" stroke-width="1.5"/>`
+            : `<rect class="carre" x="-5.5" y="-5.5" width="11" height="11" fill="#fff" stroke="#191919" stroke-width="1.6"/>`}${texte}</g>`;
+  }
+  $("carte").setAttribute("viewBox", `0 0 ${L} ${D.hauteur}`);
+  $("carte").innerHTML = s;
+}
+
+function barre(texte, valeur, {moi = false, bouton = null} = {}) {
+  const balise = bouton === null ? "div" : "button";
+  return `<${balise} class="barre${moi ? " moi" : ""}"${bouton === null ? "" : ` type="button" data-placement="${bouton}" title="Afficher ce placement"`}>
+    <span>${texte}</span><span class="piste"><i style="width:${100 * valeur}%"></i></span><output>${pct(valeur)}</output></${balise}>`;
+}
+
+function afficher() {
+  const reponses = simuler(choix), maPart = part(reponses), liste = toutes(), premier = liste[0];
+  dessinerCarte();
+
+  $("ambulances").innerHTML = choix.map((c, i) => `<div class="ambulance${i === active ? " active" : ""}" data-a="${i}">
+    <label for="a${i}">Ambulance ${i + 1}</label><select id="a${i}">${D.points.map((p, k) =>
+      `<option value="${k}"${k === c ? " selected" : ""}>${p.nom}</option>`).join("")}</select></div>`).join("");
+
+  $("part").textContent = pct(maPart);
+  $("phrase").textContent = `des appels servis en ${reglages.objectif} minutes ou moins`;
+  $("mediane").textContent = mediane(reponses).toFixed(1).replace(".", ",") + " min";
+  const devant = liste.filter(x => x.part > maPart).length;
+  $("rang").textContent = devant ? `${devant + 1}e` : "1er";
+  $("meilleur").innerHTML = memes(premier.choix, choix) ? "C'est le meilleur placement avec ces hypothèses."
+    : `Meilleur ici : ${premier.choix.map(nom).join(", ")}, ${points(premier.part - maPart)} de plus. <button class="lien" type="button" id="essayer">Essayer</button>`;
+
+  $("comparaison").innerHTML = barre("Votre placement", maPart, {moi: true}) +
+    D.placements.map((p, i) => barre(TITRES[i], part(simuler(p.choix)), {bouton: i})).join("");
+
+  const parZone = {};
+  reponses.forEach((r, k) => (parZone[D.rues[D.appels.rue[k]].zone] ??= []).push(r));
+  $("zones").innerHTML = D.etiquettes.map(e => [e.nom, part(parZone[e.nom])]).sort((a, b) => b[1] - a[1])
+    .map(([z, v]) => barre(z === "Sfax Sud" ? "Sfax Sud (El Ain, Gremda)" : z, v)).join("");
+  $("legende-oui").textContent = `Rue à ${reglages.objectif} min ou moins`;
+}
+
+function afficherReglages() {
+  $("reglages").innerHTML = OPTIONS.map(([cle, titre, valeurs]) => `<fieldset><legend>${titre}</legend><div class="choix">${valeurs.map(([v, t]) =>
+    `<label><input type="radio" name="${cle}" value="${v}"${reglages[cle] === v ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`).join("");
+}
+
+// ---------- Actions ----------
+
+function cliquerPoint(p) {
+  if (choix.includes(p)) active = choix.indexOf(p);  // il y a déjà une ambulance : on la sélectionne
+  else choix[active] = p;                            // sinon, l'ambulance sélectionnée vient ici
+  afficher();
+}
+$("carte").addEventListener("click", e => { const g = e.target.closest(".point"); if (g) cliquerPoint(+g.dataset.p); });
+$("carte").addEventListener("keydown", e => {
+  const g = e.target.closest(".point");
+  if (!g || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault(); cliquerPoint(+g.dataset.p);
+  $("carte").querySelector(`[data-p="${g.dataset.p}"]`).focus();
+});
+$("ambulances").addEventListener("change", e => { active = +e.target.id[1]; choix[active] = +e.target.value; afficher(); $("a" + active).focus(); });
+$("ambulances").addEventListener("click", e => {
+  const a = e.target.closest(".ambulance");
+  if (a && e.target.tagName !== "SELECT" && e.target.tagName !== "OPTION") { active = +a.dataset.a; afficher(); }
+});
+$("comparaison").addEventListener("click", e => {
+  const b = e.target.closest("[data-placement]"); if (b) { choix = [...D.placements[b.dataset.placement].choix]; afficher(); }
+});
+$("meilleur").addEventListener("click", e => { if (e.target.id === "essayer") { choix = [...toutes()[0].choix]; afficher(); } });
+$("reglages").addEventListener("change", e => { reglages[e.target.name] = +e.target.value; afficher(); });
+$("retour").addEventListener("click", () => { choix = [...D.placements[0].choix]; reglages = {...RAPPORT}; active = 0; afficherReglages(); afficher(); });
+
+afficherReglages();
+afficher();
+</script>
+</body>
+</html>
