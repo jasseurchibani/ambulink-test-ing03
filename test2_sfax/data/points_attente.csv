@@ -1,0 +1,11 @@
+code,nom,lat,lon,source
+P1,Hôpital Habib Bourguiba,34.7404268,10.7483544,https://www.openstreetmap.org/way/44051865
+P2,Rond-point Beb Jebli,34.7394885,10.7597515,https://www.openstreetmap.org/way/26603889
+P3,Polyclinique Ibn Annafis,34.7715355,10.7601643,https://www.openstreetmap.org/node/316135262
+P4,"Rond-point RR81, route de Gremda",34.7620557,10.7401673,https://www.openstreetmap.org/way/35211837
+P5,"Rond-point RR82, Sakiet Eddaier",34.7896554,10.7800522,https://www.openstreetmap.org/way/1328070373
+P6,Centre de Sakiet Ezzit,34.8023823,10.7613107,https://www.openstreetmap.org/node/479938480
+P7,Rond-point RN14,34.7331986,10.7208292,https://www.openstreetmap.org/way/1017372015
+P8,"Rond-point RN1, Thyna",34.6880193,10.707495,https://www.openstreetmap.org/way/694499428
+P9,Rond-point RN13,34.7541839,10.709985,https://www.openstreetmap.org/way/693106762
+P10,"Rond-point RR81 / RL921, Gremda",34.8061813,10.7025047,https://www.openstreetmap.org/way/29545854
