@@ -12,7 +12,7 @@ import pandas as pd
 
 import placement as pl
 from prevision import TEST2
-from simulation import OCCUPATION, simuler, tirer_soirees, vrais_appels_moyens
+from simulation import DEPART, OCCUPATION, simuler, tirer_soirees, vrais_appels_moyens
 
 SEED = 2026
 N_SOIREES = 1000
@@ -109,21 +109,22 @@ if __name__ == "__main__":
     print("Règle des 3 zones avec les vrais volumes :",
           "-".join(pl.trois_zones_chargees(rues_p, sans_trafic_p, moyennes)))
 
-    # 3. Sensibilité : nombre d'appels, durée d'occupation, trafic
-    scenarios = [("base", None, OCCUPATION, pl.FACTEUR_TRAFIC),
-                 ("4 appels par soirée", 4, OCCUPATION, pl.FACTEUR_TRAFIC),
-                 ("9 appels par soirée", 9, OCCUPATION, pl.FACTEUR_TRAFIC),
-                 ("occupation 30 min", None, 30, pl.FACTEUR_TRAFIC),
-                 ("occupation 60 min", None, 60, pl.FACTEUR_TRAFIC),
-                 ("trafic x 1,0", None, OCCUPATION, 1.0),
-                 ("trafic x 1,6", None, OCCUPATION, 1.6)]
+    # 3. Sensibilité : nombre d'appels, durée d'occupation, trafic, délai avant le départ
+    scenarios = [("base", None, OCCUPATION, pl.FACTEUR_TRAFIC, DEPART),
+                 ("4 appels par soirée", 4, OCCUPATION, pl.FACTEUR_TRAFIC, DEPART),
+                 ("9 appels par soirée", 9, OCCUPATION, pl.FACTEUR_TRAFIC, DEPART),
+                 ("occupation 30 min", None, 30, pl.FACTEUR_TRAFIC, DEPART),
+                 ("occupation 60 min", None, 60, pl.FACTEUR_TRAFIC, DEPART),
+                 ("trafic x 1,0", None, OCCUPATION, 1.0, DEPART),
+                 ("trafic x 1,6", None, OCCUPATION, 1.6, DEPART),
+                 ("départ 2 min", None, OCCUPATION, pl.FACTEUR_TRAFIC, 2)]
     lignes = []
-    for nom, total, occupation, facteur in scenarios:
+    for nom, total, occupation, facteur, depart in scenarios:
         a = appels
         if total:
             a = tirer_soirees(N_SOIREES, rues, moyennes * total / moyennes.sum(), rng)
         lignes.append({"scenario": nom, **{
-            p: np.mean(simuler(a, c, sans_trafic * facteur, occupation) <= pl.SEUIL)
+            p: np.mean(simuler(a, c, sans_trafic * facteur, occupation, depart) <= pl.SEUIL)
             for p, c in placements.items()}})
     sensibilite = pd.DataFrame(lignes)
     sensibilite.round(4).to_csv(TEST2 / "outputs" / "sensibilite_preuve.csv", index=False)
@@ -164,4 +165,4 @@ if __name__ == "__main__":
     mu = rng.normal(p["prevision_vendredi"], np.sqrt(p["prevision_vendredi"] / 4), size=(5000, len(p)))
     total = rng.poisson(4 * np.maximum(mu, 0.1) * p["part_18h_22h"].to_numpy()).sum(axis=1)
     print(f"Appels prévus sur 4 vendredis : {4 * prevus.sum():.0f}, "
-          f"intervalle 80 % : {np.percentile(total, [10, 90]).astype(int)}")
+          f"intervalle 95 % : {np.percentile(total, [2.5, 97.5]).astype(int)}")

@@ -11,6 +11,7 @@ from prevision import HEURES, VENDREDI, generate_data, population_2014, volumes_
 
 DUREE = 240       # minutes entre 18h et 22h
 OCCUPATION = 45   # hypothèse : minutes entre l'arrivée sur place et le retour au point
+DEPART = 0        # hypothèse : minutes pour prendre l'appel et partir
 
 
 def vrais_appels_moyens():
@@ -34,8 +35,8 @@ def tirer_soirees(n, rues, moyennes, rng):
     return sorted(appels)
 
 
-def simuler(appels, choix, temps, occupation=OCCUPATION):
-    """Temps de réponse de chaque appel (attente + trajet), en minutes."""
+def simuler(appels, choix, temps, occupation=OCCUPATION, depart=DEPART):
+    """Temps de réponse de chaque appel (attente + départ + trajet), en minutes."""
     trajets = temps[list(choix)].to_numpy().tolist()
     reponses, soiree_en_cours = [], None
     for soiree, minute, rue in appels:
@@ -47,7 +48,7 @@ def simuler(appels, choix, temps, occupation=OCCUPATION):
             i = min(libres, key=lambda a: trajet[a])
         else:                                 # sinon, la première qui se libère
             i = libre_a.index(min(libre_a))
-        arrivee = max(minute, libre_a[i]) + trajet[i]
+        arrivee = max(minute, libre_a[i]) + depart + trajet[i]
         libre_a[i] = arrivee + occupation     # puis elle est de nouveau à son point
         reponses.append(arrivee - minute)
     return np.array(reponses)
