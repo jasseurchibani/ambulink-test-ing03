@@ -73,6 +73,14 @@ if __name__ == "__main__":
     resultats.round(4).to_csv(TEST2 / "outputs" / "resultats.csv", index=False)
     print(resultats.round(3).to_string(index=False))
 
+    # Détail par zone : une bonne moyenne peut cacher une zone mal servie
+    detail = pd.DataFrame({"zone": rues["zone"].to_numpy()[[a[2] for a in appels]],
+                           "reponse": reponses["Notre choix"]})
+    par_zone = detail.groupby("zone")["reponse"].agg(
+        appels="size", part_10min=lambda r: np.mean(r <= pl.SEUIL), mediane="median")
+    par_zone.round(3).to_csv(TEST2 / "outputs" / "detail_par_zone.csv")
+    print("\nNotre choix, zone par zone\n" + par_zone.round(3).to_string())
+
     # 2. Rang de notre choix parmi les 120, et règle simple avec une prévision parfaite
     scores = pl.calcul_2(temps, appels).set_index("choix")[pl.SEUIL]
     notre = scores[tuple(placements["Notre choix"])].item()
