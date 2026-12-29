@@ -1,5 +1,7 @@
 # AmbuLink : test PFE ING-03, prévision des missions par zone
 
+**Test 2, placer 3 ambulances à Sfax : voir [`test2_sfax/`](test2_sfax/).**
+
 Test pratique pour le sujet **ING-03 : Analyse prédictive et positionnement de la flotte**.
 Auteur : Jasseur Chibani. Toutes les données sont fictives.
 
