@@ -1,0 +1,8 @@
+scenario,Notre choix,Calcul 1 seul,3 zones les plus chargées,Les 3 au centre
+base,0.4666,0.4322,0.3975,0.2725
+4 appels par soirée,0.5655,0.5406,0.4726,0.2934
+9 appels par soirée,0.3305,0.3045,0.2846,0.2133
+occupation 30 min,0.5332,0.5094,0.4557,0.2949
+occupation 60 min,0.4093,0.3829,0.3509,0.2472
+"trafic x 1,0",0.6049,0.5787,0.5516,0.4315
+"trafic x 1,6",0.3193,0.3241,0.3121,0.1966
